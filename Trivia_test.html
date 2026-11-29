@@ -1,0 +1,1109 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>雑学マスター・クイズ | 仕事・生活・その他の4択雑学ゲーム</title>
+  <!-- Tailwind CSS の読み込み -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Google Fonts (Inter & Noto Sans JP) -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@500;700;800&family=Noto+Sans+JP:wght@400;500;700;900&display=swap" rel="stylesheet" />
+
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['"Noto Sans JP"', 'Inter', 'sans-serif'],
+            display: ['Inter', '"Noto Sans JP"', 'sans-serif'],
+          },
+          colors: {
+            cream: {
+              50: '#FAF9F6',
+              100: '#F3F1EC',
+              200: '#E6E2D8',
+            },
+            forest: {
+              700: '#1B4332',
+              800: '#143326',
+              900: '#0D2219',
+            },
+            amberwarm: {
+              500: '#E07A2E',
+              600: '#C8651B',
+            }
+          }
+        }
+      }
+    };
+  </script>
+
+  <style>
+    body {
+      background-color: #FAF9F6;
+      color: #1F2937;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    /* スムーズな画面切り替えアニメーション */
+    .fade-in {
+      animation: fadeIn 0.28s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+    }
+
+    @keyframes fadeIn {
+      from {
+        opacity: 0;
+        transform: translateY(8px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    /* ボタン押下時の心地よいフィードバック */
+    .choice-btn {
+      transition: transform 0.12s ease, background-color 0.15s ease, border-color 0.15s ease, box-shadow 0.15s ease;
+    }
+    .choice-btn:active:not(:disabled) {
+      transform: scale(0.985);
+    }
+
+    /* タイマーバーの滑らかなアニメーション */
+    #timer-bar {
+      transition: width 0.1s linear, background-color 0.3s ease;
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col items-center justify-between px-4 py-6 sm:py-10 selection:bg-forest-700 selection:text-white">
+
+  <!-- メインコンテナ（スマホ片手操作に最適化された最大幅） -->
+  <main class="w-full max-w-lg mx-auto flex-1 flex flex-col justify-center">
+
+    <!-- ==================== 1. タイトル画面 ==================== -->
+    <section id="screen-title" class="fade-in space-y-6">
+      <!-- ヘッダーカード -->
+      <div class="bg-white rounded-3xl p-6 sm:p-8 shadow-sm border border-cream-200 text-center space-y-3">
+        <div class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-cream-100 text-forest-700 text-xs font-bold tracking-wider">
+          <span>💡 DAILY TRIVIA CHALLENGE</span>
+        </div>
+        <h1 class="text-2xl sm:text-3xl font-black text-forest-800 tracking-tight leading-snug">
+          雑学マスター・クイズ
+        </h1>
+        <p class="text-sm text-gray-600 leading-relaxed">
+          明日からちょっと誰かに話したくなる、<br class="hidden sm:inline" />
+          「仕事・生活・その他」の厳選4択雑学（全10問）
+        </p>
+
+        <!-- 制限時間モード トグルスイッチ -->
+        <div class="pt-3">
+          <div class="inline-flex items-center justify-between gap-4 bg-cream-50 border border-cream-200 rounded-2xl px-4 py-3 w-full sm:w-auto">
+            <div class="text-left">
+              <div class="text-sm font-bold text-gray-800 flex items-center gap-1.5">
+                <span>⏱️ 制限時間モード</span>
+                <span id="timer-status-badge" class="text-[11px] px-2 py-0.5 rounded-full bg-forest-700 text-white font-bold">ON（15秒）</span>
+              </div>
+              <p class="text-xs text-gray-500 mt-0.5">テンポよく直感で答えるチャレンジ</p>
+            </div>
+            <button
+              id="toggle-timer-btn"
+              type="button"
+              role="switch"
+              aria-checked="true"
+              onclick="toggleTimerMode()"
+              class="relative inline-flex h-7 w-12 shrink-0 cursor-pointer rounded-full border-2 border-transparent bg-forest-700 transition-colors duration-200 ease-in-out focus:outline-none"
+            >
+              <span
+                id="toggle-timer-knob"
+                class="pointer-events-none inline-block h-6 w-6 transform rounded-full bg-white shadow ring-0 transition duration-200 ease-in-out translate-x-5"
+              ></span>
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- ジャンル選択メニュー -->
+      <div class="space-y-3">
+        <p class="text-xs font-bold text-gray-500 uppercase tracking-wider px-1">
+          プレイするジャンルを選択
+        </p>
+
+        <!-- 仕事ジャンル -->
+        <button
+          type="button"
+          onclick="startGame('work')"
+          class="choice-btn w-full bg-white hover:bg-cream-50 border-2 border-cream-200 hover:border-forest-700 rounded-2xl p-4 text-left shadow-sm flex items-center justify-between group"
+        >
+          <div class="flex items-center gap-3.5">
+            <div class="w-12 h-12 rounded-2xl bg-emerald-50 text-2xl flex items-center justify-center shrink-0">
+              💼
+            </div>
+            <div>
+              <div class="font-bold text-base text-gray-900 group-hover:text-forest-700">仕事（ビジネス・IT・マナー）</div>
+              <div class="text-xs text-gray-500 mt-0.5">PCショートカット・言葉遣い・経済の豆知識</div>
+            </div>
+          </div>
+          <span class="text-gray-400 group-hover:text-forest-700 font-bold text-lg pl-2">→</span>
+        </button>
+
+        <!-- 生活ジャンル -->
+        <button
+          type="button"
+          onclick="startGame('life')"
+          class="choice-btn w-full bg-white hover:bg-cream-50 border-2 border-cream-200 hover:border-forest-700 rounded-2xl p-4 text-left shadow-sm flex items-center justify-between group"
+        >
+          <div class="flex items-center gap-3.5">
+            <div class="w-12 h-12 rounded-2xl bg-orange-50 text-2xl flex items-center justify-center shrink-0">
+              🍳
+            </div>
+            <div>
+              <div class="font-bold text-base text-gray-900 group-hover:text-forest-700">生活（食・栄養・節約・暮らし）</div>
+              <div class="text-xs text-gray-500 mt-0.5">食材の栄養効率・電気代節約・家事の裏ワザ</div>
+            </div>
+          </div>
+          <span class="text-gray-400 group-hover:text-forest-700 font-bold text-lg pl-2">→</span>
+        </button>
+
+        <!-- その他ジャンル -->
+        <button
+          type="button"
+          onclick="startGame('other')"
+          class="choice-btn w-full bg-white hover:bg-cream-50 border-2 border-cream-200 hover:border-forest-700 rounded-2xl p-4 text-left shadow-sm flex items-center justify-between group"
+        >
+          <div class="flex items-center gap-3.5">
+            <div class="w-12 h-12 rounded-2xl bg-amber-50 text-2xl flex items-center justify-center shrink-0">
+              🎲
+            </div>
+            <div>
+              <div class="font-bold text-base text-gray-900 group-hover:text-forest-700">その他（言葉・心理・へぇ〜雑学）</div>
+              <div class="text-xs text-gray-500 mt-0.5">意外な語源・日常の心理学・身近な科学</div>
+            </div>
+          </div>
+          <span class="text-gray-400 group-hover:text-forest-700 font-bold text-lg pl-2">→</span>
+        </button>
+
+        <!-- 全ジャンルミックス -->
+        <button
+          type="button"
+          onclick="startGame('mix')"
+          class="choice-btn w-full bg-forest-700 hover:bg-forest-800 text-white rounded-2xl p-4 text-left shadow-md flex items-center justify-between mt-2"
+        >
+          <div class="flex items-center gap-3.5">
+            <div class="w-12 h-12 rounded-2xl bg-white/15 text-2xl flex items-center justify-center shrink-0">
+              🔥
+            </div>
+            <div>
+              <div class="font-bold text-base">全ジャンルミックス（ランダム10問）</div>
+              <div class="text-xs text-emerald-100 mt-0.5">全30問からランダム出題！総合雑学力を試す</div>
+            </div>
+          </div>
+          <span class="text-emerald-200 font-bold text-lg pl-2">→</span>
+        </button>
+      </div>
+    </section>
+
+
+    <!-- ==================== 2. クイズ画面 ==================== -->
+    <section id="screen-quiz" class="hidden fade-in space-y-4">
+      <!-- 上部ステータスバー -->
+      <div class="flex items-center justify-between bg-white px-4 py-3 rounded-2xl border border-cream-200 shadow-sm">
+        <div class="flex items-center gap-2">
+          <span id="quiz-genre-badge" class="px-2.5 py-1 rounded-lg text-xs font-bold bg-cream-100 text-forest-800">
+            💼 仕事
+          </span>
+          <span id="quiz-combo-badge" class="hidden px-2.5 py-1 rounded-lg text-xs font-bold bg-amberwarm-500 text-white">
+            🔥 2連続正解!
+          </span>
+        </div>
+        <div class="flex items-center gap-3">
+          <span class="font-display font-extrabold text-sm text-forest-800">
+            Q. <span id="quiz-current-num" class="text-lg">1</span> <span class="text-gray-400 font-medium">/ 10</span>
+          </span>
+          <button
+            type="button"
+            onclick="confirmQuit()"
+            class="text-xs text-gray-400 hover:text-gray-700 px-2 py-1 rounded-lg hover:bg-cream-100"
+            title="タイトルへ戻る"
+          >
+            中断
+          </button>
+        </div>
+      </div>
+
+      <!-- 制限時間ゲージ（ON時のみ表示） -->
+      <div id="timer-container" class="w-full bg-cream-200 h-2.5 rounded-full overflow-hidden">
+        <div id="timer-bar" class="bg-forest-700 h-full w-full rounded-full"></div>
+      </div>
+
+      <!-- 問題文カード -->
+      <div class="bg-white rounded-3xl p-6 shadow-sm border border-cream-200">
+        <p id="quiz-question-text" class="text-lg sm:text-xl font-bold text-gray-900 leading-relaxed">
+          問題文がここに表示されます
+        </p>
+      </div>
+
+      <!-- 4択ボタンリスト -->
+      <div id="quiz-choices" class="space-y-2.5">
+        <!-- JSで動的に4つのボタンを生成 -->
+      </div>
+
+      <!-- 回答後フィードバック＆豆知識解説カード -->
+      <div id="feedback-card" class="hidden fade-in bg-white rounded-3xl p-5 shadow-md border-2 border-forest-700 space-y-3">
+        <div class="flex items-center justify-between">
+          <div id="feedback-result-title" class="text-lg font-black flex items-center gap-2">
+            ⭕️ 正解！
+          </div>
+          <span id="feedback-points" class="text-xs font-bold px-2.5 py-1 rounded-full bg-cream-100 text-forest-800">
+            +10 pt
+          </span>
+        </div>
+        <div class="bg-cream-50 rounded-2xl p-3.5 text-sm text-gray-700 leading-relaxed border border-cream-200">
+          <span class="font-bold text-forest-800 block mb-1">💡 豆知識メモ</span>
+          <p id="feedback-explanation">ここにわかりやすい解説が表示されます。</p>
+        </div>
+        <button
+          id="next-question-btn"
+          type="button"
+          onclick="nextQuestion()"
+          class="choice-btn w-full bg-forest-700 hover:bg-forest-800 text-white font-bold py-3.5 px-6 rounded-2xl shadow-sm text-base flex items-center justify-center gap-2"
+        >
+          <span>次の問題へ</span>
+          <span>→</span>
+        </button>
+      </div>
+    </section>
+
+
+    <!-- ==================== 3. リザルト画面 ==================== -->
+    <section id="screen-result" class="hidden fade-in space-y-5">
+      <!-- スコア＆ランクカード -->
+      <div class="bg-white rounded-3xl p-6 sm:p-8 shadow-sm border border-cream-200 text-center space-y-4">
+        <div class="inline-block px-3 py-1 rounded-full bg-cream-100 text-forest-800 text-xs font-bold" id="result-mode-label">
+          全ジャンルミックス 結果
+        </div>
+
+        <!-- ランクバッジ -->
+        <div class="space-y-1">
+          <div class="text-xs font-bold text-gray-400 tracking-widest uppercase">RANK</div>
+          <div id="result-rank-letter" class="font-display text-6xl font-black text-amberwarm-500 leading-none">
+            S
+          </div>
+          <div id="result-rank-title" class="text-xl font-black text-forest-800 pt-1">
+            雑学王
+          </div>
+        </div>
+
+        <!-- スコア数値 -->
+        <div class="bg-cream-50 rounded-2xl py-4 px-6 border border-cream-200 flex items-center justify-around">
+          <div>
+            <div class="text-xs text-gray-500 font-bold">正答数</div>
+            <div class="font-display text-2xl font-black text-gray-900 mt-0.5">
+              <span id="result-correct-count" class="text-forest-700">8</span> <span class="text-sm font-bold text-gray-400">/ 10問</span>
+            </div>
+          </div>
+          <div class="h-8 w-px bg-cream-200"></div>
+          <div>
+            <div class="text-xs text-gray-500 font-bold">正答率</div>
+            <div class="font-display text-2xl font-black text-gray-900 mt-0.5">
+              <span id="result-accuracy">80</span><span class="text-sm font-bold text-gray-400">%</span>
+            </div>
+          </div>
+          <div class="h-8 w-px bg-cream-200"></div>
+          <div>
+            <div class="text-xs text-gray-500 font-bold">最大コンボ</div>
+            <div class="font-display text-2xl font-black text-amberwarm-500 mt-0.5">
+              <span id="result-max-combo">5</span><span class="text-sm font-bold text-gray-400">連続</span>
+            </div>
+          </div>
+        </div>
+
+        <p id="result-comment" class="text-sm text-gray-600 leading-relaxed">
+          素晴らしい知識量です！日常の会話でもすぐに使えるネタばかりですね。
+        </p>
+
+        <!-- アクションボタン -->
+        <div class="pt-2 space-y-2.5">
+          <button
+            type="button"
+            onclick="shareToX()"
+            class="choice-btn w-full bg-gray-900 hover:bg-black text-white font-bold py-3.5 px-6 rounded-2xl shadow-sm text-sm flex items-center justify-center gap-2"
+          >
+            <svg class="w-4 h-4 fill-current" viewBox="0 0 24 24" aria-hidden="true">
+              <path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z"/>
+            </svg>
+            <span>X（旧Twitter）で結果をシェアする</span>
+          </button>
+
+          <div class="grid grid-cols-2 gap-2.5">
+            <button
+              type="button"
+              onclick="retrySameMode()"
+              class="choice-btn bg-forest-700 hover:bg-forest-800 text-white font-bold py-3 px-4 rounded-2xl text-sm"
+            >
+              もう1回遊ぶ
+            </button>
+            <button
+              type="button"
+              onclick="backToTitle()"
+              class="choice-btn bg-cream-100 hover:bg-cream-200 text-gray-800 font-bold py-3 px-4 rounded-2xl text-sm"
+            >
+              ジャンル選択へ
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- 間違えた問題の振り返りセクション -->
+      <div id="review-section" class="hidden space-y-3">
+        <h2 class="text-xs font-bold text-gray-500 uppercase tracking-wider px-1 flex items-center gap-1.5">
+          <span>📝 間違えた問題・タイムアップの振り返り</span>
+        </h2>
+        <div id="review-list" class="space-y-2.5">
+          <!-- JSで振り返りカードを生成 -->
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- 中断確認用カスタムモーダル（alert/confirm不使用） -->
+  <div id="quit-modal" class="hidden fixed inset-0 bg-black/40 backdrop-blur-xs z-50 flex items-center justify-center p-4">
+    <div class="bg-white rounded-3xl p-6 max-w-sm w-full shadow-xl border border-cream-200 space-y-4 fade-in">
+      <h3 class="text-lg font-bold text-gray-900">クイズを中断しますか？</h3>
+      <p class="text-sm text-gray-600">現在のスコアはリセットされ、タイトル画面に戻ります。</p>
+      <div class="grid grid-cols-2 gap-2.5 pt-1">
+        <button
+          type="button"
+          onclick="closeQuitModal()"
+          class="py-2.5 px-4 rounded-xl bg-cream-100 hover:bg-cream-200 text-gray-800 font-bold text-sm"
+        >
+          続ける
+        </button>
+        <button
+          type="button"
+          onclick="executeQuit()"
+          class="py-2.5 px-4 rounded-xl bg-red-600 hover:bg-red-700 text-white font-bold text-sm"
+        >
+          タイトルへ戻る
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- フッター -->
+  <footer class="mt-8 text-center text-xs text-gray-400">
+    <p>雑学マスター・クイズ — 1日10問の知識アップデート</p>
+  </footer>
+
+  <script>
+    /**
+     * =================================================================
+     * 厳選雑学データベース（仕事10問・生活10問・その他10問 ＝ 計30問）
+     * =================================================================
+     */
+    const TRIVIA_DATA = [
+      // ---------------- 💼 仕事（ビジネス・IT・マナー）10問 ----------------
+      {
+        id: 'w1',
+        genre: 'work',
+        genreLabel: '💼 仕事',
+        question: 'ブラウザで誤って閉じてしまったタブを、一瞬で復元するショートカットキー（Windows）はどれ？',
+        choices: ['Ctrl + Shift + T', 'Ctrl + Alt + Z', 'Ctrl + Shift + N', 'Ctrl + W'],
+        answer: 0,
+        explanation: '「Ctrl + Shift + T」（Macは Command + Shift + T）を押すと、直前に閉じたタブを履歴順に何度でも復元できます。'
+      },
+      {
+        id: 'w2',
+        genre: 'work',
+        genreLabel: '💼 仕事',
+        question: 'ビジネスメールの冒頭でよく使われる「拝啓」と対になる結語はどれ？',
+        choices: ['敬具', '草々', '謹白', '頓首'],
+        answer: 0,
+        explanation: '「拝啓」には「敬具」、「前略」には「草々（そうそう）」をセットで使うのが手紙・ビジネス文書の基本マナーです。'
+      },
+      {
+        id: 'w3',
+        genre: 'work',
+        genreLabel: '💼 仕事',
+        question: 'URLの冒頭にある「https://」の末尾の「s」は何の英単語の頭文字？',
+        choices: ['Secure（安全）', 'Speed（高速）', 'System（システム）', 'Server（サーバー）'],
+        answer: 0,
+        explanation: 'Secure（セキュア＝安全）の略で、通信内容が暗号化されて盗聴や改ざんから保護されていることを示しています。'
+      },
+      {
+        id: 'w4',
+        genre: 'work',
+        genreLabel: '💼 仕事',
+        question: 'Windowsパソコンで、開いている画面を即座にロックして離席するときに便利なショートカットは？',
+        choices: ['Windowsキー + L', 'Windowsキー + D', 'Alt + F4', 'Ctrl + L'],
+        answer: 0,
+        explanation: '「Windows + L（LockのL）」で一瞬でロック画面に切り替わります。オフィスやカフェでの離席時のセキュリティ習慣に最適です。'
+      },
+      {
+        id: 'w5',
+        genre: 'work',
+        genreLabel: '💼 仕事',
+        question: '「全体の売上の8割は、全顧客の2割が生み出している」といった法則を何と呼ぶ？',
+        choices: ['パレートの法則', 'マズローの法則', 'パーキンソンの法則', 'ハインリッヒの法則'],
+        answer: 0,
+        explanation: 'イタリアの経済学者にちなんだ「パレートの法則（80:20の法則）」。業務の優先順位づけ（重要な2割に集中する）にも応用されます。'
+      },
+      {
+        id: 'w6',
+        genre: 'work',
+        genreLabel: '💼 仕事',
+        question: '「1件の重大事故の裏には、29件の軽微な事故と300件のヒヤリハットがある」という法則は？',
+        choices: ['ハインリッヒの法則', 'マーフィーの法則', 'ピグマリオン効果', 'メラビアンの法則'],
+        answer: 0,
+        explanation: '「1:29:300の法則」とも呼ばれ、小さなミスや違和感（ヒヤリハット）の段階で対策することの重要性を説いています。'
+      },
+      {
+        id: 'w7',
+        genre: 'work',
+        genreLabel: '💼 仕事',
+        question: '日本の紙幣（お札）の縦の長さはすべて同じですが、横の長さはどうなっている？',
+        choices: ['金額が大きいほど長い', 'すべて完全に同じ長さ', '五千円札が一番長い', '千円札が一番長い'],
+        answer: 0,
+        explanation: '一万円札（160mm）、五千円札（156mm）、千円札（150mm）と、金額が大きいほど横幅が長く設計されています。'
+      },
+      {
+        id: 'w8',
+        genre: 'work',
+        genreLabel: '💼 仕事',
+        question: 'Excelで現在の「日付」をセルに一発で入力するショートカットキーはどれ？',
+        choices: ['Ctrl + ;（セミコロン）', 'Ctrl + :（コロン）', 'Ctrl + D', 'Ctrl + T'],
+        answer: 0,
+        explanation: '「Ctrl + ;」で今日の日付、「Ctrl + :」で現在時刻が一瞬で入力されます。日報や議事録作成の時短に便利です。'
+      },
+      {
+        id: 'w9',
+        genre: 'work',
+        genreLabel: '💼 仕事',
+        question: '「仕事は与えられた時間いっぱいまで膨張する（期限が長いとダラダラ使ってしまう）」という法則は？',
+        choices: ['パーキンソンの法則', 'ジャネーの法則', 'バンドワゴン効果', '返報性の原理'],
+        answer: 0,
+        explanation: '1週間の期限があれば1週間かけてしまう心理現象。あえて短めの締め切りを設定すると生産性が上がる理由でもあります。'
+      },
+      {
+        id: 'w10',
+        genre: 'work',
+        genreLabel: '💼 仕事',
+        question: '複数人に一斉メールを送る際、受信者同士にメールアドレスを知られないようにする宛先欄はどれ？',
+        choices: ['BCC', 'CC', 'TO', 'FWD'],
+        answer: 0,
+        explanation: 'BCC（Blind Carbon Copy）に入れたアドレスは他の受信者から見えません。一斉送信時の情報漏洩防止に必須の知識です。'
+      },
+
+      // ---------------- 🍳 生活（食・栄養・節約・暮らし）10問 ----------------
+      {
+        id: 'l1',
+        genre: 'life',
+        genreLabel: '🍳 生活',
+        question: '豚肉に豊富な「ビタミンB1」の吸収率をアップさせ、疲労回復効果を高める成分（アリシン）を含む食材は？',
+        choices: ['にんにく・玉ねぎ', 'トマト・きゅうり', 'りんご・バナナ', '牛乳・チーズ'],
+        answer: 0,
+        explanation: 'にんにく・玉ねぎ・ニラに含まれる「アリシン」はビタミンB1と結合して吸収率を高めます。豚の生姜焼きに玉ねぎが定番なのは理にかなっています！'
+      },
+      {
+        id: 'l2',
+        genre: 'life',
+        genreLabel: '🍳 生活',
+        question: 'エアコンの暖房で、最も消費電力（電気代）が大きくなるのはどのタイミング？',
+        choices: ['電源を入れて部屋を暖め始めるとき', '設定温度に達して維持しているとき', '風量を「自動」にしているとき', '室外機が静かに回っているとき'],
+        answer: 0,
+        explanation: '室温と設定温度の差が大きい「立ち上げ時」に最大パワーを使うため、30分程度の外出ならつけっぱなしの方が電気代が安くなることが多いです。'
+      },
+      {
+        id: 'l3',
+        genre: 'life',
+        genreLabel: '🍳 生活',
+        question: 'タンパク質などの栄養素を摂取した際、消化・吸収のために消費されるエネルギー（食事誘発性熱産生）が一番高いのは？',
+        choices: ['タンパク質', '糖質（炭水化物）', '脂質', 'どれも同じ'],
+        answer: 0,
+        explanation: 'タンパク質は摂取カロリーの約30%が消化時の熱として消費されます（糖質は約6%、脂質は約4%）。高タンパクな食事で体がポカポカするのはこのためです。'
+      },
+      {
+        id: 'l4',
+        genre: 'life',
+        genreLabel: '🍳 生活',
+        question: '納豆の栄養価（ナットウキナーゼなど）を損なわずに食べるための最適なタイミング・食べ方は？',
+        choices: ['熱々のご飯に乗せず少し冷ましてから食べる', '電子レンジで1分加熱してから食べる', '熱湯をかけてから混ぜる', '冷凍庫で凍らせてから食べる'],
+        answer: 0,
+        explanation: '血液サラサラ成分「ナットウキナーゼ」は熱に弱く、70℃以上で活性が失われます。ご飯を少し冷ますか、そのまま食べるのがベストです。'
+      },
+      {
+        id: 'l5',
+        genre: 'life',
+        genreLabel: '🍳 生活',
+        question: '冷蔵庫の電気代を節約するために、冷蔵室と冷凍室で「詰め込み方」の正解はどっち？',
+        choices: ['冷蔵室はスカスカ（7割以下）、冷凍室はパンパン', '冷蔵室はパンパン、冷凍室はスカスカ', 'どちらもパンパンに詰める', 'どちらもスカスカにする'],
+        answer: 0,
+        explanation: '冷蔵室は冷気の循環が必要なため余裕を持たせ、冷凍室は凍った食材同士が保冷剤代わりになるため隙間なく詰めるのが節電の鉄則です。'
+      },
+      {
+        id: 'l6',
+        genre: 'life',
+        genreLabel: '🍳 生活',
+        question: 'ほうれん草に含まれる「鉄分」の吸収率をグッと高めてくれる栄養素はどれ？',
+        choices: ['ビタミンC・タンパク質', 'カフェイン（コーヒー・緑茶）', '食物繊維のみ', '塩分'],
+        answer: 0,
+        explanation: '野菜の鉄分（非ヘム鉄）は単体だと吸収率が低めですが、肉・卵などのタンパク質やビタミンCと一緒に摂ると吸収率が大幅にアップします。'
+      },
+      {
+        id: 'l7',
+        genre: 'life',
+        genreLabel: '🍳 生活',
+        question: '冬の防寒対策で、体の中で「首」とつく3箇所（首・手首・足首）を温めると効率が良い理由は？',
+        choices: ['太い血管が皮膚の近くを通っているから', '筋肉が一番集中しているから', '脂肪が最も厚い場所だから', '汗腺が一切ないから'],
+        answer: 0,
+        explanation: '「3つの首」は皮膚のすぐ下を太い動脈が通っているため、ここを覆うだけで効率よく全身に温かい血液を巡らせることができます。'
+      },
+      {
+        id: 'l8',
+        genre: 'life',
+        genreLabel: '🍳 生活',
+        question: 'スーパーなどで売られている「卵」の賞味期限は、基本的にどのような食べ方を前提に設定されている？',
+        choices: ['生食（卵かけご飯など）できる期限', '加熱調理して食べられる限界の期限', '殻が割れるまでの期限', '常温で放置した場合の期限'],
+        answer: 0,
+        explanation: '日本の卵の賞味期限は「冷蔵庫保存で生食できる期限」です。期限を数日過ぎても、しっかり加熱調理すれば問題なく食べられます。'
+      },
+      {
+        id: 'l9',
+        genre: 'life',
+        genreLabel: '🍳 生活',
+        question: '洗濯物を部屋干しするとき、最も早く乾く干し方の並べ方はどれ？',
+        choices: ['アーチ干し（外側に長い物、内側に短い物）', '逆アーチ干し（内側に長い物、外側に短い物）', '長さ順に左から右へ並べる', 'できるだけ密着させて並べる'],
+        answer: 0,
+        explanation: '外側に長い衣類、内側に短い靴下などを配置する「アーチ干し」にすると、中央に空気の通り道（上昇気流）ができて乾燥時間が短縮されます。'
+      },
+      {
+        id: 'l10',
+        genre: 'life',
+        genreLabel: '🍳 生活',
+        question: 'キッチンの「高野豆腐」は、もともとは何の食材を凍らせて乾燥させた保存食？',
+        choices: ['木綿豆腐', 'おから', '湯葉', '豆乳の絞りかす'],
+        answer: 0,
+        explanation: '高野豆腐（凍り豆腐）は木綿豆腐を凍結・熟成・乾燥させたもの。重量の約半分が良質な植物性タンパク質という超優秀な保存食です。'
+      },
+
+      // ---------------- 🎲 その他（言葉・心理・へぇ〜雑学）10問 ----------------
+      {
+        id: 'o1',
+        genre: 'other',
+        genreLabel: '🎲 その他',
+        question: '仕事や授業を怠ける意味の「サボる」の語源になった言葉は、どこの国の言葉？',
+        choices: ['フランス語（サボタージュ）', '英語（サバイバル）', 'ドイツ語（ザボテン）', 'ポルトガル語（サボン）'],
+        answer: 0,
+        explanation: 'フランス語の「サボタージュ（労働争議での怠業）」が明治〜大正時代に略されて「サボる」という動詞になりました。'
+      },
+      {
+        id: 'o2',
+        genre: 'other',
+        genreLabel: '🎲 その他',
+        question: 'コンビニの看板や蛍光灯に、夏場でも虫が寄りにくい工夫がされている理由は何？',
+        choices: ['虫が好む「紫外線」をカットしたLEDを使っているから', '虫が嫌う超音波を出しているから', '看板の表面に特殊な油を塗っているから', '24時間微風を送っているから'],
+        answer: 0,
+        explanation: '虫は光そのものではなく「紫外線」に集まる習性があるため、コンビニの照明や看板は紫外線をほとんど出さない仕様になっています。'
+      },
+      {
+        id: 'o3',
+        genre: 'other',
+        genreLabel: '🎲 その他',
+        question: '「達成できたこと」よりも「やり残したこと・中断したこと」の方が強く記憶に残る心理現象を何と呼ぶ？',
+        choices: ['ツァイガルニク効果', 'カリギュラ効果', 'プラシーボ効果', 'ハロー効果'],
+        answer: 0,
+        explanation: 'ドラマが「いいところ」で次回へ続くと気になってしまうのもこの「ツァイガルニク効果」によるものです。'
+      },
+      {
+        id: 'o4',
+        genre: 'other',
+        genreLabel: '🎲 その他',
+        question: '食パンの袋を留めている、あの水色のプラスチック製の留め具の正式名称は？',
+        choices: ['バッグ・クロージャー', 'ブレッド・クリップ', 'パン・ロック', 'パッケージ・ホルダー'],
+        answer: 0,
+        explanation: '「バッグ・クロージャー」といいます。アメリカでリンゴの袋を閉じるために発明されたのが始まりです。'
+      },
+      {
+        id: 'o5',
+        genre: 'other',
+        genreLabel: '🎲 その他',
+        question: '「ダメ」「禁止」と言われるほど、かえってやってみたくなる心理現象の名前は？',
+        choices: ['カリギュラ効果', 'ストループ効果', 'アンカリング効果', 'カクテルパーティー効果'],
+        answer: 0,
+        explanation: '「閲覧禁止」「絶対に押すなよ」と言われると逆に見たくなる「カリギュラ効果」。広告のキャッチコピーなどでもよく使われます。'
+      },
+      {
+        id: 'o6',
+        genre: 'other',
+        genreLabel: '🎲 その他',
+        question: '日本にある「自動販売機」の台数は、現在およそ何万台くらいある？',
+        choices: ['約400万台', '約40万台', '約4,000万台', '約10万台'],
+        answer: 0,
+        explanation: '飲料や食品などを合わせて全国に約400万台あり、人口あたりの普及率は世界トップクラスです。'
+      },
+      {
+        id: 'o7',
+        genre: 'other',
+        genreLabel: '🎲 その他',
+        question: '「偶然の産物」や「思いがけない幸運な発見をする能力」を意味する言葉はどれ？',
+        choices: ['セレンディピティ', 'シンギュラリティ', 'アイデンティティ', 'コンプライアンス'],
+        answer: 0,
+        explanation: '「セレンディピティ（Serendipity）」。効率化の先にある「あえて余白を残すことで出会う偶然の価値」を表すキーワードでもあります。'
+      },
+      {
+        id: 'o8',
+        genre: 'other',
+        genreLabel: '🎲 その他',
+        question: '騒がしいパーティー会場やカフェの中でも、自分の名前や興味のある会話だけは自然と聞き取れる現象は？',
+        choices: ['カクテルパーティー効果', 'エコーチェンバー現象', 'バーナム効果', 'サンクコスト効果'],
+        answer: 0,
+        explanation: '脳が自分にとって重要な情報だけを無意識にフィルタリングして拾い上げる「カクテルパーティー効果」です。'
+      },
+      {
+        id: 'o9',
+        genre: 'other',
+        genreLabel: '🎲 その他',
+        question: '鉛筆の芯の濃さを表す「HB」の「H」と「B」は、それぞれ何の英単語の略？',
+        choices: ['Hard（硬い）と Black（黒い）', 'High（高い）と Bold（太い）', 'Heavy（重い）と Basic（基本）', 'Half（半分）と Best（最高）'],
+        answer: 0,
+        explanation: 'HはHard（硬い）、BはBlack（黒い）、FはFirm（しっかりした）の略です。つまりHBは「硬さと黒さの中間」を意味します。'
+      },
+      {
+        id: 'o10',
+        genre: 'other',
+        genreLabel: '🎲 その他',
+        question: '占いなどで「誰にでも当てはまりそうな曖昧な表現」を、自分だけにピタリと当てはまっていると感じてしまう心理現象は？',
+        choices: ['バーナム効果', 'ピグマリオン効果', 'クレショフ効果', 'ウィンザー効果'],
+        answer: 0,
+        explanation: '「あなたは普段明るく振る舞っていますが、実は繊細な一面もありますね」といった表現に納得してしまう「バーナム効果」です。'
+      }
+    ];
+
+    /**
+     * =================================================================
+     * ゲーム状態管理
+     * =================================================================
+     */
+    const QUESTIONS_PER_GAME = 10;
+    const TIME_LIMIT_SECONDS = 15;
+
+    let state = {
+      timerEnabled: true,
+      currentMode: 'mix', // 'work' | 'life' | 'other' | 'mix'
+      questions: [],
+      currentIndex: 0,
+      score: 0,
+      combo: 0,
+      maxCombo: 0,
+      wrongAnswers: [],
+      isAnswered: false,
+      timerInterval: null,
+      timeLeft: TIME_LIMIT_SECONDS
+    };
+
+    const MODE_NAMES = {
+      work: '💼 仕事（ビジネス・IT・マナー）',
+      life: '🍳 生活（食・栄養・節約・暮らし）',
+      other: '🎲 その他（言葉・心理・へぇ〜雑学）',
+      mix: '🔥 全ジャンルミックス'
+    };
+
+    /**
+     * 配列をランダムにシャッフルする（フィッシャー–イェーツのシャッフル）
+     */
+    function shuffleArray(array) {
+      const cloned = [...array];
+      for (let i = cloned.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [cloned[i], cloned[j]] = [cloned[j], cloned[i]];
+      }
+      return cloned;
+    }
+
+    /**
+     * 画面切り替えヘルパー
+     */
+    function showScreen(screenId) {
+      ['screen-title', 'screen-quiz', 'screen-result'].forEach(id => {
+        const el = document.getElementById(id);
+        if (id === screenId) {
+          el.classList.remove('hidden');
+          // アニメーション再発火
+          el.classList.remove('fade-in');
+          void el.offsetWidth;
+          el.classList.add('fade-in');
+        } else {
+          el.classList.add('hidden');
+        }
+      });
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    /**
+     * 制限時間モードのON/OFF切り替え
+     */
+    function toggleTimerMode() {
+      state.timerEnabled = !state.timerEnabled;
+      const btn = document.getElementById('toggle-timer-btn');
+      const knob = document.getElementById('toggle-timer-knob');
+      const badge = document.getElementById('timer-status-badge');
+
+      btn.setAttribute('aria-checked', String(state.timerEnabled));
+
+      if (state.timerEnabled) {
+        btn.classList.remove('bg-gray-300');
+        btn.classList.add('bg-forest-700');
+        knob.classList.remove('translate-x-0');
+        knob.classList.add('translate-x-5');
+        badge.textContent = 'ON（15秒）';
+        badge.classList.remove('bg-gray-200', 'text-gray-600');
+        badge.classList.add('bg-forest-700', 'text-white');
+      } else {
+        btn.classList.remove('bg-forest-700');
+        btn.classList.add('bg-gray-300');
+        knob.classList.remove('translate-x-5');
+        knob.classList.add('translate-x-0');
+        badge.textContent = 'OFF（じっくり）';
+        badge.classList.remove('bg-forest-700', 'text-white');
+        badge.classList.add('bg-gray-200', 'text-gray-600');
+      }
+    }
+
+    /**
+     * ゲーム開始処理
+     */
+    function startGame(mode) {
+      state.currentMode = mode;
+      state.currentIndex = 0;
+      state.score = 0;
+      state.combo = 0;
+      state.maxCombo = 0;
+      state.wrongAnswers = [];
+
+      // ジャンルでフィルタリングしてシャッフル
+      const filtered = mode === 'mix'
+        ? TRIVIA_DATA
+        : TRIVIA_DATA.filter(q => q.genre === mode);
+
+      const shuffledQuestions = shuffleArray(filtered).slice(0, QUESTIONS_PER_GAME);
+
+      // 各問題の選択肢も毎回シャッフルして位置をランダム化
+      state.questions = shuffledQuestions.map(q => {
+        const correctText = q.choices[q.answer];
+        const shuffledChoices = shuffleArray(q.choices);
+        const newAnswerIndex = shuffledChoices.indexOf(correctText);
+        return {
+          ...q,
+          choices: shuffledChoices,
+          answer: newAnswerIndex
+        };
+      });
+
+      // タイマーバーの表示制御
+      const timerContainer = document.getElementById('timer-container');
+      if (state.timerEnabled) {
+        timerContainer.classList.remove('hidden');
+      } else {
+        timerContainer.classList.add('hidden');
+      }
+
+      showScreen('screen-quiz');
+      renderQuestion();
+    }
+
+    /**
+     * 現在の問題を描画
+     */
+    function renderQuestion() {
+      stopTimer();
+      state.isAnswered = false;
+
+      const q = state.questions[state.currentIndex];
+      document.getElementById('quiz-current-num').textContent = state.currentIndex + 1;
+      document.getElementById('quiz-genre-badge').textContent = q.genreLabel;
+      document.getElementById('quiz-question-text').textContent = q.question;
+
+      // コンボ表示更新
+      const comboBadge = document.getElementById('quiz-combo-badge');
+      if (state.combo >= 2) {
+        comboBadge.textContent = `🔥 ${state.combo}連続正解!`;
+        comboBadge.classList.remove('hidden');
+      } else {
+        comboBadge.classList.add('hidden');
+      }
+
+      // フィードバックカードを隠す
+      document.getElementById('feedback-card').classList.add('hidden');
+
+      // 4択ボタン生成
+      const choicesContainer = document.getElementById('quiz-choices');
+      choicesContainer.innerHTML = '';
+
+      const labels = ['A', 'B', 'C', 'D'];
+      q.choices.forEach((choiceText, idx) => {
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.dataset.index = idx;
+        btn.onclick = () => handleAnswer(idx);
+        btn.className = 'choice-btn w-full bg-white hover:bg-cream-50 border-2 border-cream-200 hover:border-forest-700 rounded-2xl p-4 text-left shadow-xs flex items-center gap-3.5 text-gray-800 font-bold text-sm sm:text-base';
+
+        btn.innerHTML = `
+          <span class="w-8 h-8 rounded-xl bg-cream-100 text-forest-800 font-display font-extrabold text-sm flex items-center justify-center shrink-0">
+            ${labels[idx]}
+          </span>
+          <span class="flex-1 leading-snug">${choiceText}</span>
+        `;
+        choicesContainer.appendChild(btn);
+      });
+
+      // タイマー開始
+      if (state.timerEnabled) {
+        startTimer();
+      }
+    }
+
+    /**
+     * カウントダウンタイマー開始
+     */
+    function startTimer() {
+      state.timeLeft = TIME_LIMIT_SECONDS;
+      const bar = document.getElementById('timer-bar');
+      bar.style.width = '100%';
+      bar.classList.remove('bg-amberwarm-500', 'bg-red-500');
+      bar.classList.add('bg-forest-700');
+
+      const stepMs = 100;
+      state.timerInterval = setInterval(() => {
+        state.timeLeft = Math.max(0, state.timeLeft - (stepMs / 1000));
+        const pct = (state.timeLeft / TIME_LIMIT_SECONDS) * 100;
+        bar.style.width = `${pct}%`;
+
+        if (pct <= 25) {
+          bar.classList.remove('bg-forest-700', 'bg-amberwarm-500');
+          bar.classList.add('bg-red-500');
+        } else if (pct <= 50) {
+          bar.classList.remove('bg-forest-700');
+          bar.classList.add('bg-amberwarm-500');
+        }
+
+        if (state.timeLeft <= 0) {
+          stopTimer();
+          handleAnswer(-1); // タイムアップ扱い
+        }
+      }, stepMs);
+    }
+
+    function stopTimer() {
+      if (state.timerInterval) {
+        clearInterval(state.timerInterval);
+        state.timerInterval = null;
+      }
+    }
+
+    /**
+     * 回答判定処理（selectedIndex === -1 はタイムアップ）
+     */
+    function handleAnswer(selectedIndex) {
+      if (state.isAnswered) return;
+      state.isAnswered = true;
+      stopTimer();
+
+      const q = state.questions[state.currentIndex];
+      const isCorrect = selectedIndex === q.answer;
+      const isTimeout = selectedIndex === -1;
+
+      // ボタンの見た目更新＆無効化
+      const buttons = document.querySelectorAll('#quiz-choices button');
+      buttons.forEach((btn, idx) => {
+        btn.disabled = true;
+        btn.classList.remove('hover:bg-cream-50', 'hover:border-forest-700');
+
+        const badge = btn.querySelector('span:first-child');
+
+        if (idx === q.answer) {
+          // 正解の選択肢を緑ハイライト
+          btn.classList.remove('bg-white', 'border-cream-200');
+          btn.classList.add('bg-emerald-50', 'border-emerald-600', 'text-emerald-950');
+          badge.classList.remove('bg-cream-100', 'text-forest-800');
+          badge.classList.add('bg-emerald-600', 'text-white');
+          badge.textContent = '✓';
+        } else if (idx === selectedIndex && !isCorrect) {
+          // 選んだ不正解の選択肢を赤ハイライト
+          btn.classList.remove('bg-white', 'border-cream-200');
+          btn.classList.add('bg-red-50', 'border-red-500', 'text-red-950');
+          badge.classList.remove('bg-cream-100', 'text-forest-800');
+          badge.classList.add('bg-red-500', 'text-white');
+          badge.textContent = '✕';
+        } else {
+          btn.classList.add('opacity-50');
+        }
+      });
+
+      // スコア・コンボ・履歴更新
+      const resultTitleEl = document.getElementById('feedback-result-title');
+      const pointsEl = document.getElementById('feedback-points');
+
+      if (isCorrect) {
+        state.score += 1;
+        state.combo += 1;
+        if (state.combo > state.maxCombo) {
+          state.maxCombo = state.combo;
+        }
+        resultTitleEl.innerHTML = '<span class="text-emerald-600">⭕️ 正解！</span>';
+        pointsEl.textContent = state.combo >= 2 ? `🔥 ${state.combo}連続正解` : 'NICE!';
+        pointsEl.className = 'text-xs font-bold px-2.5 py-1 rounded-full bg-emerald-100 text-emerald-800';
+      } else {
+        state.combo = 0;
+        state.wrongAnswers.push({
+          question: q.question,
+          yourAnswer: isTimeout ? '時間切れ（未回答）' : q.choices[selectedIndex],
+          correctAnswer: q.choices[q.answer],
+          explanation: q.explanation
+        });
+        resultTitleEl.innerHTML = isTimeout
+          ? '<span class="text-amberwarm-600">⏰ タイムアップ！</span>'
+          : '<span class="text-red-600">❌ 残念！</span>';
+        pointsEl.textContent = `正解：${q.choices[q.answer]}`;
+        pointsEl.className = 'text-xs font-bold px-2.5 py-1 rounded-full bg-red-100 text-red-800 max-w-[60%] truncate';
+      }
+
+      // 解説セット＆ボタン文言調整
+      document.getElementById('feedback-explanation').textContent = q.explanation;
+      const nextBtn = document.getElementById('next-question-btn');
+      if (state.currentIndex + 1 >= state.questions.length) {
+        nextBtn.innerHTML = '<span>結果を見る</span><span>🏆</span>';
+      } else {
+        nextBtn.innerHTML = '<span>次の問題へ</span><span>→</span>';
+      }
+
+      const feedbackCard = document.getElementById('feedback-card');
+      feedbackCard.classList.remove('hidden');
+      // スマホ画面で解説が下に見切れないよう軽くスクロール
+      setTimeout(() => {
+        feedbackCard.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+      }, 60);
+    }
+
+    /**
+     * 次の問題へ進む or リザルト画面へ
+     */
+    function nextQuestion() {
+      if (state.currentIndex + 1 < state.questions.length) {
+        state.currentIndex += 1;
+        renderQuestion();
+      } else {
+        showResult();
+      }
+    }
+
+    /**
+     * リザルト画面の表示
+     */
+    function showResult() {
+      showScreen('screen-result');
+
+      const total = state.questions.length;
+      const correct = state.score;
+      const accuracy = Math.round((correct / total) * 100);
+
+      document.getElementById('result-mode-label').textContent = `${MODE_NAMES[state.currentMode]} 結果`;
+      document.getElementById('result-correct-count').textContent = correct;
+      document.getElementById('result-accuracy').textContent = accuracy;
+      document.getElementById('result-max-combo').textContent = state.maxCombo;
+
+      // ランク判定（S / A / B / C）
+      let rank = 'C';
+      let rankTitle = '雑学見習い';
+      let comment = 'まずはウォームアップ完了！解説の豆知識を覚えたら、もう1回チャレンジしてランクアップを狙いましょう。';
+      let rankColorClass = 'text-gray-600';
+
+      if (correct >= 9) {
+        rank = 'S';
+        rankTitle = '雑学王';
+        comment = '圧倒的な知識量です！仕事でも日常の会話でも、頼りにされる「歩く豆知識辞典」レベルですね。';
+        rankColorClass = 'text-amberwarm-500';
+      } else if (correct >= 7) {
+        rank = 'A';
+        rankTitle = '物知り博士';
+        comment = '素晴らしい成績です！幅広いジャンルの知識がしっかり身についています。全問正解まであと一歩！';
+        rankColorClass = 'text-forest-700';
+      } else if (correct >= 4) {
+        rank = 'B';
+        rankTitle = '雑学チャレンジャー';
+        comment = 'ナイスチャレンジ！身近なテーマの「へぇ〜」を押さえつつ、間違えた問題もチェックしてみてください。';
+        rankColorClass = 'text-emerald-600';
+      }
+
+      const rankLetterEl = document.getElementById('result-rank-letter');
+      rankLetterEl.textContent = rank;
+      rankLetterEl.className = `font-display text-6xl font-black leading-none ${rankColorClass}`;
+      document.getElementById('result-rank-title').textContent = rankTitle;
+      document.getElementById('result-comment').textContent = comment;
+
+      // 間違えた問題の振り返りリスト描画
+      const reviewSection = document.getElementById('review-section');
+      const reviewList = document.getElementById('review-list');
+      reviewList.innerHTML = '';
+
+      if (state.wrongAnswers.length > 0) {
+        reviewSection.classList.remove('hidden');
+        state.wrongAnswers.forEach(item => {
+          const card = document.createElement('div');
+          card.className = 'bg-white rounded-2xl p-4 border border-cream-200 shadow-xs space-y-2 text-sm';
+          card.innerHTML = `
+            <div class="font-bold text-gray-900 leading-snug">Q. ${item.question}</div>
+            <div class="flex flex-wrap gap-2 text-xs">
+              <span class="px-2 py-0.5 rounded bg-red-50 text-red-700 font-medium">あなたの回答：${item.yourAnswer}</span>
+              <span class="px-2 py-0.5 rounded bg-emerald-50 text-emerald-800 font-bold">正解：${item.correctAnswer}</span>
+            </div>
+            <p class="text-xs text-gray-600 bg-cream-50 p-2.5 rounded-xl leading-relaxed">${item.explanation}</p>
+          `;
+          reviewList.appendChild(card);
+        });
+      } else {
+        reviewSection.classList.add('hidden');
+      }
+    }
+
+    /**
+     * X（旧Twitter）への結果シェア
+     */
+    function shareToX() {
+      const rankTitle = document.getElementById('result-rank-title').textContent;
+      const rankLetter = document.getElementById('result-rank-letter').textContent;
+      const modeName = MODE_NAMES[state.currentMode];
+      const text = `【雑学マスター・クイズ】\nジャンル：${modeName}\n結果：10問中 ${state.score}問正解！（ランク${rankLetter}：${rankTitle}）\n\n仕事・生活・その他の厳選4択雑学に挑戦！\n#雑学クイズ #豆知識`;
+
+      const shareUrl = `https://twitter.com/intent/tweet?text=${encodeURIComponent(text)}`;
+      window.open(shareUrl, '_blank', 'noopener,noreferrer');
+    }
+
+    /**
+     * リトライ・タイトル戻り・中断モーダル制御
+     */
+    function retrySameMode() {
+      startGame(state.currentMode);
+    }
+
+    function backToTitle() {
+      stopTimer();
+      showScreen('screen-title');
+    }
+
+    function confirmQuit() {
+      document.getElementById('quit-modal').classList.remove('hidden');
+    }
+
+    function closeQuitModal() {
+      document.getElementById('quit-modal').classList.add('hidden');
+    }
+
+    function executeQuit() {
+      closeQuitModal();
+      backToTitle();
+    }
+  </script>
+</body>
+</html>
